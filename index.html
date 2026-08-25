@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Game Center</title>
+<style>
+:root{
+  --bg:#050914;--panel:#0a1220;--panel2:#0d1728;--line:#1c2940;
+  --text:#f5f7ff;--muted:#8e9ab0;--purple:#7c22ff;--pink:#e52cff;
+  --cyan:#16d9ff;--green:#19e56d;--yellow:#ffd21c;
+}
+*{box-sizing:border-box} html,body{margin:0;min-height:100%;font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,sans-serif;background:radial-gradient(circle at 70% 5%,#191040 0,transparent 30%),var(--bg);color:var(--text)}
+button,input{font:inherit} button{cursor:pointer}
+.app{display:flex;min-height:100vh}
+.sidebar{position:fixed;left:0;top:0;bottom:0;width:255px;background:rgba(5,11,23,.94);border-right:1px solid var(--line);padding:22px 14px;z-index:10;backdrop-filter:blur(18px)}
+.logo{display:flex;align-items:center;gap:11px;font-weight:900;font-size:21px;line-height:.9;margin:0 12px 30px}
+.logo-icon{font-size:31px;filter:drop-shadow(0 0 12px var(--purple))}
+.logo span{color:#fff}.logo b{color:#a33cff}
+.nav{display:grid;gap:6px}.nav button{border:0;background:transparent;color:#c7cede;text-align:left;padding:14px 15px;border-radius:10px;display:flex;gap:14px;align-items:center;transition:.2s}
+.nav button:hover,.nav button.active{background:linear-gradient(90deg,#30116b,#15132b);color:#fff;box-shadow:inset 3px 0 var(--purple)}
+.nav i{font-style:normal;font-size:20px;width:22px;text-align:center}
+.promo{margin:28px 10px;padding:20px 14px;border:1px solid #30215b;border-radius:12px;text-align:center;background:linear-gradient(145deg,#11132c,#090e19)}
+.promo .gamepad{font-size:50px;text-shadow:0 0 24px #8c32ff}.promo p{color:#9ca7bb;font-size:12px;line-height:1.5}
+.btn{border:1px solid #5425a8;background:linear-gradient(135deg,#7b16ff,#4f12d7);color:white;padding:11px 18px;border-radius:8px;font-weight:800;transition:.2s;box-shadow:0 8px 25px #4f12d733}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px #8d38ff55}
+.btn.ghost{background:transparent;border-color:#30405b;box-shadow:none}
+main{margin-left:255px;width:calc(100% - 255px);padding:20px 30px 50px}
+.topbar{height:48px;display:flex;gap:20px;align-items:center;margin-bottom:16px}
+.search{max-width:670px;flex:1;position:relative}.search input{width:100%;background:#08111e;border:1px solid #26354d;color:#fff;padding:13px 48px 13px 18px;border-radius:10px;outline:none}.search input:focus{border-color:#7d32ff;box-shadow:0 0 0 3px #7d32ff22}.search span{position:absolute;right:17px;top:9px;font-size:23px}
+.top-actions{margin-left:auto;display:flex;gap:16px;align-items:center}.iconbtn{border:0;background:transparent;color:#dbe1ee;font-size:21px}.profile-mini{display:flex;gap:9px;align-items:center;border-left:1px solid var(--line);padding-left:18px}.avatar{width:38px;height:38px;border-radius:50%;background:radial-gradient(circle at 40% 30%,#e6a5ff,#4420a9 50%,#08101d);border:1px solid #803cff;box-shadow:0 0 18px #752bff55}.profile-mini small{display:block;color:var(--muted)}
+.view{display:none;animation:fade .25s ease}.view.active{display:block}@keyframes fade{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:none}}
+.hero{min-height:315px;border:1px solid #26344b;border-radius:13px;overflow:hidden;position:relative;background:linear-gradient(90deg,#111033 0%,#111033bb 35%,#090e1a22 70%),radial-gradient(circle at 75% 40%,#1d8fff44,transparent 30%),linear-gradient(135deg,#171348,#080c18 65%);padding:30px 32px;display:flex;align-items:center}
+.hero:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 50%,#9a2cff18 60%,transparent 70%);animation:scan 5s infinite linear;pointer-events:none}@keyframes scan{to{transform:translateX(30%)}} 
+.hero-content{position:relative;z-index:1;max-width:570px}.tag{display:inline-block;padding:7px 12px;border-radius:7px;background:#4b1690;color:#fff;font-size:11px;font-weight:900}.hero h1{font-size:54px;line-height:.9;margin:17px 0 12px;letter-spacing:1px;text-transform:uppercase}.hero h1 span{color:#dc2eff;text-shadow:0 0 20px #d72cff77}.hero p{color:#b8c1d2}.hero-actions{display:flex;gap:12px;margin-top:22px}
+.section{margin-top:25px}.section-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}.section-head h2{font-size:18px;margin:0}.section-head a{color:#ad5aff;font-size:12px;font-weight:800;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px}.card{background:linear-gradient(180deg,#101a2b,#0a1220);border:1px solid #1d2b40;border-radius:11px;overflow:hidden;transition:.2s;cursor:pointer}.card:hover{transform:translateY(-5px);border-color:#6d32bd;box-shadow:0 15px 30px #0008}.cover{height:145px;display:flex;align-items:flex-end;padding:13px;background:radial-gradient(circle at 70% 30%,#39cfff55,transparent 35%),linear-gradient(135deg,#1c2433,#080d17)}.card:nth-child(2) .cover{background:radial-gradient(circle,#6c32ff55,transparent 40%),linear-gradient(135deg,#111a35,#080d17)}.card:nth-child(3) .cover{background:radial-gradient(circle,#ff8d244d,transparent 40%),linear-gradient(135deg,#3b2521,#080d17)}.card:nth-child(4) .cover{background:radial-gradient(circle,#ffd21c55,transparent 40%),linear-gradient(135deg,#302717,#080d17)}.card:nth-child(5) .cover{background:radial-gradient(circle,#14e7ff55,transparent 40%),linear-gradient(135deg,#102f39,#080d17)}.cover strong{font-size:17px;text-shadow:0 2px 5px #000}.card-body{padding:11px}.meta{color:var(--muted);font-size:11px;margin-top:5px}.online{color:var(--green);font-size:11px}
+.categories{display:grid;grid-template-columns:repeat(6,1fr);gap:10px}.cat{padding:18px 10px;text-align:center;background:#0b1423;border:1px solid #1c2a40;border-radius:10px;cursor:pointer;transition:.2s}.cat:hover{border-color:#8c3cff;transform:translateY(-3px)}.cat .emoji{font-size:30px;display:block;margin-bottom:7px}.cat small{color:var(--muted)}
+.layout{display:grid;grid-template-columns:minmax(0,1fr) 315px;gap:18px}.side-stack{display:grid;gap:14px}.panel{background:linear-gradient(180deg,#0d1726,#09111d);border:1px solid #1c2a3f;border-radius:12px;padding:16px}.panel h3{margin:0 0 13px;font-size:15px}.leader{display:grid;gap:10px}.row{display:flex;align-items:center;gap:10px;padding:8px;border-radius:8px}.rank{width:17px;color:#ffd21c;font-weight:900}.row .name{flex:1;font-size:12px}.score{color:#ffd21c;font-weight:800;font-size:12px}.news{display:grid;gap:10px}.news-item{display:flex;gap:10px;align-items:center}.thumb{width:68px;height:42px;border-radius:6px;background:linear-gradient(135deg,#2e1c65,#172d42)}.news-item span{font-size:11px}.news-item small{display:block;color:var(--muted);margin-top:4px}
+.page-title{font-size:32px;margin:10px 0 20px}.big-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.game-page{max-width:1000px}.game-banner{padding:35px;border:1px solid #27354b;border-radius:14px;background:radial-gradient(circle at 75%,#6524ff55,transparent 30%),linear-gradient(135deg,#151a3c,#07101b);min-height:300px}.game-banner h1{font-size:44px;margin:10px 0}.game-stats{display:flex;gap:20px;color:#aeb8ca;font-size:13px;margin:15px 0}.game-description{color:#b9c3d4;line-height:1.7;max-width:700px}
+.profile-card{display:grid;grid-template-columns:130px 1fr;gap:25px;padding:28px;border:1px solid #26354c;border-radius:14px;background:linear-gradient(135deg,#111a2b,#080f1c)}.big-avatar{width:120px;height:120px;border-radius:50%;background:radial-gradient(circle at 40% 25%,#edb1ff,#6927d6 45%,#09101c);border:2px solid #a84aff;box-shadow:0 0 35px #7a2dff66}.profile-card h1{margin:5px 0}.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:20px}.stat{padding:18px;background:#0c1524;border:1px solid #1d2b40;border-radius:10px}.stat b{font-size:23px;display:block}.stat span{color:var(--muted);font-size:11px}
+.auth{min-height:75vh;display:grid;place-items:center}.auth-box{width:min(440px,100%);padding:32px;border:1px solid #27364d;border-radius:14px;background:#0a1220;box-shadow:0 30px 80px #0008}.auth-box h1{margin-top:0}.field{display:grid;gap:7px;margin:14px 0}.field label{font-size:12px;color:#aeb8ca}.field input{background:#070e19;border:1px solid #26364d;color:#fff;border-radius:8px;padding:12px;outline:none}.field input:focus{border-color:#8d39ff}.full{width:100%;margin-top:8px}
+.toast{position:fixed;right:25px;bottom:25px;background:#101c2d;border:1px solid #6330a7;padding:13px 18px;border-radius:9px;box-shadow:0 20px 50px #0009;transform:translateY(120px);opacity:0;transition:.3s;z-index:50}.toast.show{transform:none;opacity:1}
+@media(max-width:1050px){.sidebar{width:210px}main{margin-left:210px;width:calc(100% - 210px);padding:16px}.layout{grid-template-columns:1fr}.side-stack{grid-template-columns:repeat(3,1fr)}.grid{grid-template-columns:repeat(3,1fr)}.categories{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:720px){.sidebar{position:fixed;width:75px;padding:15px 8px}.logo{margin:0 8px 25px}.logo span,.logo b{display:none}.nav button{justify-content:center;padding:13px}.nav button span{display:none}.promo{display:none}main{margin-left:75px;width:calc(100% - 75px);padding:12px}.topbar{gap:8px}.search{max-width:none}.profile-mini div{display:none}.profile-mini{border:0;padding:0}.hero h1{font-size:38px}.grid{grid-template-columns:repeat(2,1fr)}.categories{grid-template-columns:repeat(2,1fr)}.big-grid{grid-template-columns:repeat(2,1fr)}.side-stack{grid-template-columns:1fr}.profile-card{grid-template-columns:1fr}.stat-grid{grid-template-columns:repeat(2,1fr)}}
+</style>
+</head>
+<body>
+<div class="app">
+<aside class="sidebar">
+  <div class="logo"><span class="logo-icon">🎮</span><span>GAME<br><b>CENTER</b></span></div>
+  <nav class="nav">
+    <button class="active" data-view="home"><i>⌂</i><span>HOME</span></button>
+    <button data-view="library"><i>🎮</i><span>GAME LIBRARY</span></button>
+    <button data-view="leaderboards"><i>🏆</i><span>LEADERBOARDS</span></button>
+    <button data-view="community"><i>♧</i><span>COMMUNITY</span></button>
+    <button data-view="news"><i>▤</i><span>NEWS</span></button>
+    <button data-view="events"><i>◫</i><span>FREE EVENTS</span></button>
+    <button data-view="store"><i>🛒</i><span>STORE</span></button>
+    <button data-view="profile"><i>♙</i><span>MY PROFILE</span></button>
+    <button data-view="settings"><i>⚙</i><span>SETTINGS</span></button>
+  </nav>
+  <div class="promo"><div class="gamepad">🎮</div><b>GAME ON!</b><p>Join tournaments, complete missions and earn epic rewards!</p><button class="btn" onclick="toast('Events are loading...')">EXPLORE NOW</button></div>
+</aside>
+
+<main>
+<header class="topbar">
+  <div class="search"><input id="search" placeholder="Search games, players, news..." oninput="filterGames(this.value)"><span>⌕</span></div>
+  <div class="top-actions"><button class="iconbtn" onclick="toast('You have 3 messages')">✉️</button><button class="iconbtn" onclick="toast('No new notifications')">🔔</button><button class="profile-mini" onclick="showView('profile')"><div class="avatar"></div><div>ShadowNinja<small>Level 42</small></div></button></div>
+</header>
+
+<section id="home" class="view active">
+<div class="layout">
+<div>
+  <div class="hero"><div class="hero-content"><span class="tag">FEATURED</span><h1>GALAXY<br><span>FRONTIER</span></h1><p>Explore. Fight. Survive.<br>The galaxy is yours.</p><div class="hero-actions"><button class="btn" onclick="openGame('Galaxy Frontier')">▶ PLAY NOW</button><button class="btn ghost" onclick="openGame('Galaxy Frontier')">VIEW DETAILS</button></div></div></div>
+  <div class="section"><div class="section-head"><h2>🔥 TRENDING GAMES</h2><a onclick="showView('library')">VIEW ALL</a></div><div class="grid" id="trending"></div></div>
+  <div class="section"><div class="section-head"><h2>🎮 CATEGORIES</h2><a onclick="showView('library')">VIEW ALL</a></div><div class="categories">
+    <div class="cat" onclick="category('Action')"><span class="emoji">🎯</span><b>ACTION</b><small>128 Games</small></div><div class="cat" onclick="category('Adventure')"><span class="emoji">🏔️</span><b>ADVENTURE</b><small>96 Games</small></div><div class="cat" onclick="category('RPG')"><span class="emoji">🗡️</span><b>RPG</b><small>87 Games</small></div><div class="cat" onclick="category('Racing')"><span class="emoji">🏁</span><b>RACING</b><small>64 Games</small></div><div class="cat" onclick="category('Strategy')"><span class="emoji">♜</span><b>STRATEGY</b><small>58 Games</small></div><div class="cat" onclick="category('Sports')"><span class="emoji">⚽</span><b>SPORTS</b><small>42 Games</small></div>
+  </div></div>
+  <div class="section"><div class="section-head"><h2>🎮 RECENTLY ADDED</h2><a onclick="showView('library')">VIEW ALL</a></div><div class="grid" id="recent"></div></div>
+</div>
+<div class="side-stack">
+  <div class="panel"><div class="section-head"><h3>🏆 TOP LEADERBOARD</h3><a onclick="showView('leaderboards')">VIEW ALL</a></div><div class="leader" id="leader"></div><button class="btn ghost full" onclick="showView('leaderboards')">SEE FULL LEADERBOARD</button></div>
+  <div class="panel"><div class="section-head"><h3>📰 GAMING NEWS</h3><a onclick="showView('news')">VIEW ALL</a></div><div class="news"><div class="news-item"><div class="thumb"></div><span>New War Zone 2.0 update adds maps & weapons<small>2 hours ago</small></span></div><div class="news-item"><div class="thumb"></div><span>Galaxy Frontier beta now available!<small>5 hours ago</small></span></div><div class="news-item"><div class="thumb"></div><span>Esports Championship 2026 announced<small>1 day ago</small></span></div></div></div>
+  <div class="panel"><div class="section-head"><h3>🟢 ACTIVE COMMUNITY</h3><b style="color:#22e66d;font-size:11px">1,246 ONLINE</b></div><div class="news"><div class="row"><span>🟡</span><div class="name">General Chat<small style="display:block;color:#7f8ba0">Talk about anything gaming!</small></div><b>892</b></div><div class="row"><span>🟣</span><div class="name">Looking For Squad<small style="display:block;color:#7f8ba0">Find players to team up with!</small></div><b>234</b></div><button class="btn full" onclick="showView('community')">JOIN COMMUNITY</button></div></div>
+</div></div>
+</section>
+
+<section id="library" class="view"><h1 class="page-title">Game Library</h1><div class="big-grid" id="libraryGrid"></div></section>
+<section id="leaderboards" class="view"><h1 class="page-title">Leaderboards</h1><div class="panel"><div class="leader" id="leaderBig"></div></div></section>
+<section id="community" class="view"><h1 class="page-title">Community</h1><div class="big-grid"><div class="panel"><h3>🟡 General Chat</h3><p>Talk about anything gaming.</p><button class="btn" onclick="toast('Joined General Chat')">JOIN</button></div><div class="panel"><h3>🟣 Looking For Squad</h3><p>Find players to team up with.</p><button class="btn" onclick="toast('Squad finder opened')">FIND SQUAD</button></div><div class="panel"><h3>🟠 Game Tips & Tricks</h3><p>Share your best strategies.</p><button class="btn" onclick="toast('Welcome to Tips & Tricks')">ENTER</button></div></div></section>
+<section id="news" class="view"><h1 class="page-title">Gaming News</h1><div class="big-grid"><div class="panel"><h3>War Zone 2.0 Update</h3><p>New maps, weapons, balancing changes and seasonal content.</p><button class="btn" onclick="toast('Opening article')">READ MORE</button></div><div class="panel"><h3>Galaxy Frontier Beta</h3><p>The newest sci-fi adventure is now playable.</p><button class="btn" onclick="openGame('Galaxy Frontier')">VIEW GAME</button></div><div class="panel"><h3>Esports Championship 2026</h3><p>Teams are preparing for the next major tournament.</p><button class="btn" onclick="toast('Event details opened')">DETAILS</button></div></div></section>
+<section id="events" class="view"><h1 class="page-title">Free Events</h1><div class="big-grid"><div class="panel"><h3>⚡ Weekend Arena</h3><p>Compete for XP and leaderboard points.</p><button class="btn" onclick="toast('You joined Weekend Arena!')">JOIN EVENT</button></div><div class="panel"><h3>🏆 Rookie Cup</h3><p>Open tournament for rising players.</p><button class="btn" onclick="toast('Rookie Cup registration opened')">REGISTER</button></div></div></section>
+<section id="store" class="view"><h1 class="page-title">Store</h1><div class="big-grid"><div class="panel"><h3>💎 1,000 Game Coins</h3><p>Starter currency pack.</p><button class="btn" onclick="toast('Demo purchase — no payment made')">BUY</button></div><div class="panel"><h3>🔥 Neon Starter Pack</h3><p>Cosmetics for your profile.</p><button class="btn" onclick="toast('Demo purchase — no payment made')">BUY</button></div></div></section>
+<section id="profile" class="view"><h1 class="page-title">My Profile</h1><div class="profile-card"><div class="big-avatar"></div><div><h1>ShadowNinja</h1><p style="color:#8e9ab0">Level 42 • Gamer since 2022</p><button class="btn" onclick="showView('settings')">EDIT PROFILE</button><div class="stat-grid"><div class="stat"><b>245,980</b><span>TOTAL XP</span></div><div class="stat"><b>128</b><span>GAMES</span></div><div class="stat"><b>37</b><span>ACHIEVEMENTS</span></div><div class="stat"><b>#1</b><span>RANK</span></div></div></div></div></section>
+<section id="settings" class="view"><h1 class="page-title">Settings</h1><div class="panel" style="max-width:700px"><h3>Profile Settings</h3><div class="field"><label>DISPLAY NAME</label><input value="ShadowNinja"></div><div class="field"><label>EMAIL</label><input value="gamer@example.com"></div><button class="btn" onclick="toast('Settings saved!')">SAVE CHANGES</button></div></section>
+<section id="game" class="view"><div class="game-page"><button class="btn ghost" onclick="showView('home')">← BACK</button><div class="game-banner" style="margin-top:15px"><span class="tag">GAME</span><h1 id="gameTitle">Galaxy Frontier</h1><div class="game-stats"><span>⭐ 4.8/5</span><span>🟢 12.5K playing</span><span>🎮 Action / RPG</span></div><p class="game-description">Explore a massive galaxy, build your loadout, team up with friends, and fight through dynamic worlds. This interactive demo shows how game detail pages can work inside your Game Center.</p><button class="btn" onclick="toast('Launching demo game...')">▶ LAUNCH GAME</button></div></div></section>
+<section id="login" class="view"><div class="auth"><div class="auth-box"><h1>Welcome back</h1><p style="color:#8e9ab0">Sign in to your Game Center account.</p><div class="field"><label>EMAIL</label><input id="email" type="email" placeholder="you@example.com"></div><div class="field"><label>PASSWORD</label><input type="password" placeholder="••••••••"></div><button class="btn full" onclick="login()">LOGIN</button><button class="btn ghost full" onclick="showView('home')">CONTINUE AS GUEST</button></div></div></section>
+</main></div>
+<div class="toast" id="toast"></div>
+<script>
+const games=[
+ {name:'War Zone 2.0',genre:'Action',players:'12.5K',new:false},{name:'Nightmare Reborn',genre:'RPG',players:'8.7K',new:false},
+ {name:'Race Masters',genre:'Racing',players:'15.3K',new:false},{name:'Battle Legends',genre:'Strategy',players:'9.1K',new:false},
+ {name:'Frost Realm',genre:'Adventure',players:'7.2K',new:false},{name:'Cyber Heist',genre:'Action',players:'4.8K',new:true},
+ {name:'Shadow Protocol',genre:'Action',players:'6.4K',new:true},{name:"Dragon's Ascend",genre:'RPG',players:'5.9K',new:true},
+ {name:'Project Infinity',genre:'Adventure',players:'3.8K',new:true},{name:'Alien Invasion',genre:'Action',players:'2.7K',new:true}
+];
+const players=[['ShadowNinja','245,980','42'],['xX_DarkGhost_Xx','212,070','40'],['ProGamerAce','189,650','39'],['VenomStrike','164,320','37'],['KillerInstinct','139,850','36']];
+function card(g){return `<div class="card" onclick="openGame('${g.name}')"><div class="cover"><strong>${g.name}</strong></div><div class="card-body"><b>${g.genre}</b><div class="meta"><span class="online">● ${g.players} Players</span>${g.new?' <span style="color:#19e56d;float:right">NEW</span>':''}</div></div></div>`}
+function render(){document.getElementById('trending').innerHTML=games.slice(0,5).map(card).join('');document.getElementById('recent').innerHTML=games.slice(5).map(card).join('');document.getElementById('libraryGrid').innerHTML=games.map(card).join('');let rows=players.map((p,i)=>`<div class="row"><span class="rank">${i+1}</span><div class="avatar" style="width:32px;height:32px"></div><div class="name"><b>${p[0]}</b><small style="display:block;color:#7f8ba0">Level ${p[2]}</small></div><span class="score">${p[1]}</span></div>`).join('');document.getElementById('leader').innerHTML=rows;document.getElementById('leaderBig').innerHTML=rows+rows;}
+function showView(id){document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));document.getElementById(id).classList.add('active');document.querySelectorAll('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.view===id));window.scrollTo({top:0,behavior:'smooth'})}
+document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>showView(b.dataset.view));
+function openGame(name){document.getElementById('gameTitle').textContent=name;showView('game')}
+function category(c){showView('library');document.getElementById('libraryGrid').innerHTML=games.filter(g=>g.genre===c).map(card).join('')||'<div class="panel">No games in this category yet.</div>'}
+function filterGames(q){q=q.toLowerCase().trim();if(!q){return}showView('library');document.getElementById('libraryGrid').innerHTML=games.filter(g=>(g.name+' '+g.genre).toLowerCase().includes(q)).map(card).join('')||'<div class="panel">No games found.</div>'}
+function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');clearTimeout(window.tt);window.tt=setTimeout(()=>t.classList.remove('show'),2400)}
+function login(){const e=document.getElementById('email').value;toast(e?'Login successful! Welcome back.':'Enter your email to continue.');if(e)setTimeout(()=>showView('profile'),500)}
+render();
+</script>
+</body>
+</html>
